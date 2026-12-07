@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e879a9"><link rel="manifest" href="manifest.webmanifest">
+<title>مكتبتي الدينية – انتصار</title>
+<style>
+:root{--pink:#e879a9;--pale:#fff0f6;--ink:#442638}*{box-sizing:border-box}
+body{margin:0;background:#fff8fb;color:var(--ink);font-family:system-ui,Tahoma,Arial}
+header{background:var(--pink);color:white;padding:24px 18px;border-radius:0 0 24px 24px}
+h1{font-size:25px;margin:0 0 8px}main{max-width:760px;margin:auto;padding:16px}
+input,textarea,select,button{font:inherit;border-radius:12px;padding:12px;border:1px solid #edc4d7;width:100%;margin:6px 0}
+button{background:var(--pink);color:white;border:0;font-weight:700;cursor:pointer}
+.secondary{background:var(--pale);color:var(--ink)}.item{background:white;border:1px solid #f1d7e3;border-radius:16px;padding:14px;margin:10px 0}
+.small{font-size:13px;color:#856779}.actions{display:flex;gap:8px}.actions button{flex:1}
+</style></head>
+<body>
+<header><h1>مكتبتي الدينية – انتصار 🌸</h1><div>مكانكِ الجميل لحفظ ما تتعلمينه من معلومات دينية</div></header>
+<main>
+<input id="search" placeholder="ابحثي في مكتبتي..." oninput="render()">
+<section class="item">
+<h3>إضافة معلومة جديدة</h3>
+<input id="title" placeholder="عنوان المعلومة">
+<select id="category"><option>القرآن الكريم</option><option>الحديث الشريف</option><option>العقيدة</option><option>الفقه</option><option>السيرة النبوية</option><option>الأذكار والدعاء</option><option>فوائد متنوعة</option></select>
+<textarea id="body" rows="4" placeholder="اكتبي المعلومة هنا..."></textarea>
+<input id="source" placeholder="المصدر (اختياري)">
+<button onclick="add()">حفظ المعلومة</button>
+</section>
+<h3>محفوظاتي</h3><div id="list"></div>
+<div class="item"><h3>نسخة احتياطية</h3><button class="secondary" onclick="backup()">تصدير نسخة احتياطية</button><input type="file" id="restoreFile" accept="application/json" onchange="restore(event)"></div>
+</main>
+<script>
+const KEY='intissar-dini-library-v1';let entries=JSON.parse(localStorage.getItem(KEY)||'[]');
+function save(){localStorage.setItem(KEY,JSON.stringify(entries));render()}
+function add(){let t=title.value.trim(),b=body.value.trim();if(!t||!b){alert('اكتبي العنوان والمعلومة أولاً');return}
+entries.unshift({id:Date.now(),title:t,category:category.value,body:b,source:source.value.trim(),date:new Date().toLocaleDateString('ar')});
+title.value='';body.value='';source.value='';save()}
+function render(){let q=search.value.trim().toLowerCase();list.innerHTML='';entries.filter(x=>(x.title+x.body+x.category+x.source).toLowerCase().includes(q)).forEach(x=>{let d=document.createElement('article');d.className='item';let h=document.createElement('h3');h.textContent=x.title;let c=document.createElement('div');c.className='small';c.textContent=x.category+' • '+x.date;let p=document.createElement('p');p.style.whiteSpace='pre-wrap';p.textContent=x.body;d.append(h,c,p);if(x.source){let s=document.createElement('div');s.className='small';s.textContent='المصدر: '+x.source;d.append(s)}let btn=document.createElement('button');btn.className='secondary';btn.textContent='حذف';btn.onclick=()=>{if(confirm('هل تريدين حذف هذه المعلومة؟')){entries=entries.filter(y=>y.id!==x.id);save()}};d.append(btn);list.append(d)})}
+function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(entries,null,2)],{type:'application/json'}));a.download='نسخة-مكتبتي-الدينية.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let v=JSON.parse(r.result);if(Array.isArray(v)){entries=v;save();alert('تم استيراد النسخة')}}catch{alert('الملف غير صالح')}};r.readAsText(f)}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');render();
+</script></body></html>
